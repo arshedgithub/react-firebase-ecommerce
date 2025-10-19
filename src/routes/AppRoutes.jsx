@@ -5,6 +5,7 @@ import ProductDetails from "../pages/ProductDetails";
 import Cart from "../pages/Cart";
 import Login from "../pages/Login";
 import Signup from "../pages/Signup";
+import Admin from "../pages/Admin";
 // import Checkout from "../pages/Checkout";
 
 export default function AppRoutes() {
@@ -17,6 +18,7 @@ export default function AppRoutes() {
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route path="/admin" element={<Admin />} />
                 {/* <Route path="/checkout" element={<Checkout />} /> */}
             </Routes>
         </BrowserRouter>
