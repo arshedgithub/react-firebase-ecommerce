@@ -16,20 +16,29 @@ class AuthService {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
-      await updateProfile(user, { displayName });
+      // Best-effort profile update; do not fail signup if blocked
+      try {
+        await updateProfile(user, { displayName });
+      } catch (profileError) {
+        console.warn('Profile update failed (continuing):', profileError);
+      }
       
-      // Create user document in Firestore
-      await setDoc(doc(db, 'users', user.uid), {
-        uid: user.uid,
-        email: user.email,
-        displayName: displayName || '',
-        createdAt: new Date(),
-        role: 'user' // Default role
-      });
+      // Best-effort Firestore user doc; do not fail signup if blocked/ad-blocked
+      try {
+        await setDoc(doc(db, 'users', user.uid), {
+          uid: user.uid,
+          email: user.email,
+          displayName: displayName || '',
+          createdAt: new Date(),
+          role: 'user'
+        });
+      } catch (docError) {
+        console.warn('Creating user document failed (continuing):', docError);
+      }
       
       return user;
     } catch (error) {
-      throw new Error(this.getErrorMessage(error.code));
+      throw new Error(this.getErrorMessage(error.code, error.message));
     }
   }
 
@@ -68,7 +77,9 @@ class AuthService {
       }
       return null;
     } catch (error) {
-      throw new Error('Failed to get user data');
+      // Return null on fetch errors (e.g., blocked by ad blockers) to avoid failing UI
+      console.warn('Get user data failed (returning null):', error);
+      return null;
     }
   }
 
@@ -96,7 +107,7 @@ class AuthService {
   }
 
   // Error message mapping
-  getErrorMessage(errorCode) {
+  getErrorMessage(errorCode, fallbackMessage) {
     switch (errorCode) {
       case 'auth/email-already-in-use':
         return 'Email is already in use';
@@ -111,7 +122,7 @@ class AuthService {
       case 'auth/too-many-requests':
         return 'Too many failed attempts. Please try again later';
       default:
-        return 'An error occurred. Please try again';
+        return fallbackMessage || 'An error occurred. Please try again';
     }
   }
 }
