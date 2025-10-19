@@ -4,8 +4,11 @@ import AppRoutes from './routes/AppRoutes';
 
 function App() {
   return (
-    <main className="flex-grow bg-gray-50">
-      <AppRoutes />
-    </main>);
+    <AuthProvider>
+      <main className="flex-grow bg-gray-50">
+        <AppRoutes />
+      </main>
+    </AuthProvider>
+  );
 }
 export default App;
